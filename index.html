@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa-preta: a gravação de tudo o que um agente de IA fez</title>
+<meta name="description" content="Fica entre a IA e as ferramentas (MCP), grava cada pedido e cada resposta e prende um registro no outro. Se alguém mexer depois, aparece.">
+<meta property="og:title" content="Caixa-preta: a gravação de tudo o que um agente de IA fez">
+<meta property="og:description" content="Todo avião tem caixa-preta. Agente de IA também devia ter.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mandelli05.github.io/caixa-preta/img/capa.png">
+<meta property="og:url" content="https://mandelli05.github.io/caixa-preta/">
+<meta name="theme-color" content="#ef4f0c">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/big-shoulders-stencil-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="casco">
+  <p class="placa">Caixa-preta</p>
+  <p class="aviso">Gravador de agente de IA. Não dá pra apagar sem deixar marca.</p>
+</header>
+<main>
+  <section class="abre">
+    <h1>Todo avião tem caixa-preta. Agente de IA também devia ter.</h1>
+    <p class="lide">Ela fica entre a IA e as ferramentas, grava cada pedido e cada resposta e prende um registro no outro. Abaixo está uma sessão gravada de verdade: um agente de teste mexendo numa loja de mentira.</p>
+  </section>
+
+  <section class="mesa" aria-label="A gravação">
+    <div class="laudo" id="laudo" role="status" aria-live="polite"><p class="veredito">Abrindo a gravação…</p></div>
+    <div class="comandos">
+      <button type="button" id="tocar" class="forte">Rever a sessão</button>
+      <button type="button" id="mexer">Mexer no preço gravado</button>
+      <button type="button" id="refazer">Mexer e refazer o selo</button>
+      <button type="button" id="desfazer" hidden>Desfazer</button>
+    </div>
+
+    <div class="fita" id="fita">
+      <div class="trilha">
+        <h2>O que a IA pediu</h2>
+        <div class="faixa" id="pedidos"></div>
+      </div>
+      <div class="trilha">
+        <h2>O que uma pessoa respondeu</h2>
+        <div class="faixa faixa--baixa" id="pessoas"></div>
+      </div>
+      <div class="regua" id="regua" aria-hidden="true"></div>
+      <div class="agulha" id="agulha" aria-hidden="true"></div>
+    </div>
+
+    <div class="duas">
+      <div>
+        <h2 class="rotulo">Passo a passo</h2>
+        <ol class="lista" id="lista"></ol>
+      </div>
+      <article class="leitura" id="leitura" aria-live="polite"></article>
+    </div>
+
+    <div class="corrente">
+      <h2>A corrente</h2>
+      <p>Cada registro carrega o selo do registro de cima. Toque num elo para ver o registro do jeito que foi gravado.</p>
+      <ol id="elos"></ol>
+      <pre id="cru" hidden tabindex="0"></pre>
+    </div>
+
+    <p class="sua"><label class="abrir" for="arquivo">Abrir a sua gravação</label><input type="file" id="arquivo" accept=".jsonl,.txt,application/json"> O arquivo é lido aqui mesmo e não sai do seu navegador.</p>
+  </section>
+
+  <section class="como" aria-labelledby="t-como">
+    <h2 id="t-como">Como funciona</h2>
+    <dl>
+      <div><dt>Fica no meio do caminho</dt><dd>Você coloca a caixa-preta na frente do comando do servidor MCP. A IA nem percebe: cada mensagem passa por ela, é gravada e só então é entregue. Se não der pra gravar, ela para tudo.</dd></div>
+      <div><dt>Prende um registro no outro</dt><dd>Cada registro leva um selo, que é uma conta feita com o texto dele, e guarda o selo do registro de cima. Mexeu numa linha, o selo não bate. Refez o selo, o registro de baixo denuncia.</dd></div>
+      <div><dt>Não guarda o que não deve</dt><dd>Senha, token, CPF, cartão, e-mail e telefone seguem inteiros para o servidor, mas entram na gravação como «oculto». No exemplo, o e-mail e o telefone da cliente foram trocados antes de gravar.</dd></div>
+    </dl>
+  </section>
+
+  <section class="usar" aria-labelledby="t-usar">
+    <h2 id="t-usar">Usar</h2>
+    <pre tabindex="0"><code>pip install git+https://github.com/mandelli05/caixa-preta
+
+caixa-preta gravar --em sessao.jsonl -- comando-do-servidor-mcp
+caixa-preta verificar sessao.jsonl
+caixa-preta resumo sessao.jsonl</code></pre>
+    <p>No fim da gravação ela mostra o selo final. Guarde esse selo em outro lugar, num chamado ou num e-mail: com ele dá pra provar que a gravação inteira não foi trocada.</p>
+    <p><a class="codigo" href="https://github.com/mandelli05/caixa-preta">Ver o código e os testes</a></p>
+  </section>
+
+  <section class="limites" aria-labelledby="t-limites">
+    <h2 id="t-limites">O que ela não faz</h2>
+    <ul>
+      <li>Não impede a IA de fazer nada. Ela só grava. Quem barra é o servidor, como o <a href="https://mandelli05.github.io/mcp-tray/">mcp-tray</a> faz no exemplo.</li>
+      <li>Quem consegue reescrever o arquivo inteiro consegue refazer todos os selos. Contra isso existem o selo final guardado fora e a gravação com chave.</li>
+      <li>Por enquanto só grava servidores que conversam pela entrada e saída padrão. Os que usam HTTP ficam de fora.</li>
+      <li>A máscara procura padrões conhecidos. Um dado sensível escrito de um jeito diferente pode passar.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>A loja, os produtos e os pedidos do exemplo são de mentira. Quem pede é um roteiro fixo de teste, não uma IA de verdade.</p>
+  <p>Feito por Matheus Mandelli, engenheiro de IA. <a href="https://mandelli05.github.io">Portfólio</a> <a href="https://github.com/mandelli05">GitHub</a> <a href="https://www.linkedin.com/in/matheusmandelli">LinkedIn</a></p>
+</footer>
+<script type="module" src="js/pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "caixa-preta"
+version = "0.1.0"
+description = "A caixa-preta dos agentes de IA: grava cada mensagem MCP, sela uma na outra e deixa rever a sessão."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Matheus Mandelli" }]
+dependencies = []
+
+[project.optional-dependencies]
+testes = ["pytest>=8"]
+
+[project.scripts]
+caixa-preta = "caixa_preta.cli:main"
+
+[tool.setuptools]
+packages = ["caixa_preta"]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
